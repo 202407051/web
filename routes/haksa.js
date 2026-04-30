@@ -1,17 +1,37 @@
 var express = require('express');
 var router = express.Router();
+var {getConnection} = require('./connect');
+var oracledb = require('oracledb');
 
-/* 교수관리 페이지 */
+/* 교수관리 페이지*/
 router.get('/pro', function(req, res, next) {
-  res.render('index', { title: '교수관리', pageName:'professors.ejs' });
+    res.render('index', {title:'교수관리', pageName:'professors.ejs'});
 });
-/* 교수관리 페이지 */
+
+/* 교수 데이터 생성 */
+router.get('/pro/list.json', async function(req, res){
+    var con;
+    try{
+       con = await getConnection();
+       const sql="select * from professors";
+       const result = await con.execute(sql, {}, 
+            {outFormat:oracledb.OUT_FORMAT_OBJECT});
+       res.send(result.rows);
+    }catch(err){
+
+    }finally{
+        if(con) await con.close();
+    }
+});
+
+/* 학생관리 페이지*/
 router.get('/stu', function(req, res, next) {
-  res.render('index', { title: '학생관리', pageName:'students.ejs' });
+    res.render('index', {title:'학생관리', pageName:'students.ejs'});
 });
-/* 교수관리 페이지 */
+
+/* 강좌관리 페이지*/
 router.get('/cou', function(req, res, next) {
-  res.render('index', { title: '강좌관리', pageName:'courses.ejs' });
+    res.render('index', {title:'강좌관리', pageName:'courses.ejs'});
 });
 
 module.exports = router;
